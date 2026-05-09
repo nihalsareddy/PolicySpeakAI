@@ -5,9 +5,9 @@ from pydantic import BaseModel
 import pymupdf4llm
 
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_community.vectorstores import Milvus
 from langchain_text_splitters import RecursiveCharacterTextSplitter, MarkdownHeaderTextSplitter
 from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
-from langchain_milvus import Milvus
 from langchain_core.documents import Document
 
 class Topic(BaseModel):
@@ -151,6 +151,9 @@ def process_pdf_and_extract_modules(pdf_path: str, zilliz_uri: str, zilliz_user:
     # Store in Milvus VectorDB
     embeddings = NVIDIAEmbeddings(model="nvidia/llama-3.2-nv-embedqa-1b-v2")
     
+    from pymilvus import connections
+    connections.connect("default", uri=zilliz_uri, user=zilliz_user, password=zilliz_pass, secure=True)
+    
     Milvus.from_documents(
         chunks,
         embeddings,
@@ -161,7 +164,7 @@ def process_pdf_and_extract_modules(pdf_path: str, zilliz_uri: str, zilliz_user:
             "secure": True,
         },
         collection_name="LangChainCollection",
-        drop_old=False # Append by default
+        drop_old=False, # Append by default
     )
     
     # Return formatted modules for the frontend

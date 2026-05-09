@@ -1,4 +1,4 @@
-from langchain_milvus import Milvus
+from langchain_community.vectorstores import Milvus
 from langchain_core.prompts import PromptTemplate
 from langchain.tools import tool
 from langgraph.prebuilt import create_react_agent
@@ -43,6 +43,7 @@ def init_rag_agent(rag_llm, embedding, ZILLIZ_CLOUD_URI, ZILLIZ_CLOUD_USERNAME, 
         - ALWAYS respond in the language specified ({language}). Do not simply translate the "insufficient information" phrase if you have real context, but if you don't, translate that phrase into {language}.
         """)
 
+    from langchain_community.vectorstores import Milvus
     vector_store = Milvus(
         embedding_function=embedding,
         connection_args={
@@ -50,8 +51,8 @@ def init_rag_agent(rag_llm, embedding, ZILLIZ_CLOUD_URI, ZILLIZ_CLOUD_USERNAME, 
             "user": ZILLIZ_CLOUD_USERNAME,
             "password": ZILLIZ_CLOUD_PASSWORD,
             "secure": True,
-            "collection_name" : "LangChainCollection"
         },
+        collection_name="LangChainCollection",
     )
     _parser = StrOutputParser()
 
